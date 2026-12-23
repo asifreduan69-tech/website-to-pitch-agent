@@ -1,0 +1,9 @@
+.env
+credentials/
+data/
+static/screenshots/
+logs/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/

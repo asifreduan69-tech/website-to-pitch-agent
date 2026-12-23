@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <title>{{ pitch.business_name }} — Unofficial demo by Agentic Stack</title>
+  <style>
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:#f1f5f9; color:#0f172a; display:flex; flex-direction:column; height:100dvh; }
+    .banner { background:#0f172a; color:#f8fafc; padding:12px 16px; text-align:center; font-size:13px; }
+    .banner strong { color:#38bdf8; }
+    .chat-wrap { flex:1; max-width:680px; width:100%; margin:0 auto; padding:16px; overflow-y:auto; display:flex; flex-direction:column; gap:10px; }
+    .msg { max-width:85%; padding:10px 14px; border-radius:14px; line-height:1.45; white-space:pre-wrap; font-size:15px; }
+    .bot { background:#fff; border:1px solid #e2e8f0; align-self:flex-start; }
+    .user { background:#0284c7; color:#fff; align-self:flex-end; }
+    .src { font-size:12px; color:#64748b; margin-top:4px; }
+    .bar { background:#fff; border-top:1px solid #e2e8f0; padding:10px; }
+    .bar form { max-width:680px; margin:0 auto; display:flex; gap:8px; }
+    .bar input { flex:1; padding:12px; border:1px solid #cbd5e1; border-radius:10px; font-size:15px; }
+    .bar button { padding:12px 18px; border:none; border-radius:10px; background:#0284c7; color:#fff; font-weight:600; cursor:pointer; }
+    footer { text-align:center; font-size:12px; color:#64748b; padding:6px; background:#fff; }
+  </style>
+</head>
+<body>
+  <div class="banner">
+    <strong>Unofficial demo by Agentic Stack</strong> · Built only from public pages of {{ pitch.business_name }} ({{ pitch.domain }})
+  </div>
+
+  <div class="chat-wrap" id="chat">
+    <div class="msg bot">
+      Hi! I'm an unofficial demo assistant for <strong>{{ pitch.business_name }}</strong>. Ask me about services, prices, hours, or how to contact them — I only answer from their public website.
+    </div>
+  </div>
+
+  <div class="bar">
+    <form id="chatForm">
+      <input id="q" type="text" placeholder="Ask about services, prices, hours, booking..." autocomplete="off" required />
+      <button type="submit">Send</button>
+    </form>
+  </div>
+  <footer>Unofficial demo by Agentic Stack · Search engine indexing disabled (noindex)</footer>
+
+  <script>
+    const chat = document.getElementById("chat");
+    const form = document.getElementById("chatForm");
+    const input = document.getElementById("q");
+
+    function addMsg(text, cls, sourceUrl) {
+      const div = document.createElement("div");
+      div.className = "msg " + cls;
+      div.textContent = text;
+      if (sourceUrl) {
+        const s = document.createElement("div");
+        s.className = "src";
+        s.innerHTML = 'Source: <a href="' + sourceUrl + '" target="_blank">' + sourceUrl + '</a>';
+        div.appendChild(s);
+      }
+      chat.appendChild(div);
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const q = input.value.trim();
+      if (!q) return;
+      addMsg(q, "user");
+      input.value = "";
+      try {
+        const res = await fetch("/api/demo/{{ pitch.slug }}/chat", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({question: q})
+        });
+        const data = await res.json();
+        addMsg(data.reply, "bot", data.source_url);
+      } catch (err) {
+        addMsg("Could not reach the demo server. Please try again.", "bot");
+      }
+    });
+  </script>
+</body>
+</html>
